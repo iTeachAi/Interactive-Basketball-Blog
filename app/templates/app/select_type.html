@@ -1,0 +1,14 @@
+{% extends 'app/base.html' %}
+
+
+{% block title %}Basketball Explained{% endblock}
+
+
+{% block content %}
+    <h3>What type of participant are you?</h3>
+    <form method="post">
+        {% csrf_token %}
+        {{form.as_p}}
+        <button type="submit">Submit</button>
+    </form>
+{% endblock}

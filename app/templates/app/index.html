@@ -1,0 +1,20 @@
+{% extends 'app/base.html' %}
+
+
+{% block title %} {% endblock %}
+
+{% block content %}
+    <h1>Home</h1>
+    {% for blog in blogs %}
+        <article>
+            <h2>{{ blog.name }}</h2>
+
+            <a href="{% url 'user_type' blog.id %}">
+                Choose this blog
+            </a>
+        </article>
+    {% empty %}
+        <p>No blogs have been created yet.</p>
+    {% endfor %}
+
+{%endblock %}

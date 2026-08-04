@@ -1,0 +1,13 @@
+{% extends 'app/base.html' %}
+
+
+{% block title %} {% endblock %}
+
+{% block content %}
+    <h1>[AI Question to user goes <span style="color:blue">here</span>]</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p}}
+        <button type="submit">Submit Answer</button>
+    </form>
+{%endblock %}
