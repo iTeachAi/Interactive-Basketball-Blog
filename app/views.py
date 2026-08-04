@@ -6,6 +6,7 @@ from django.urls import reverse_lazy, reverse
 from django.views.generic import TemplateView, DetailView
 from django.views.generic.edit import CreateView, UpdateView
 
+from urllib.parse import urlencode
 # Create your views here.
 from .forms import ParticipantTypeForm, AnswerQuestionForm
 
@@ -99,8 +100,8 @@ class UserAnswerView(UpdateView):
 
         try:
             result = generate_personalized_blog(self.object)
-
-            personalized_blog, created = (
+            self.personalized_blog = None
+            self.personalized_blog, created = (
                 PersonalizedBlog.objects.update_or_create(
                     answer=self.object,
                     defaults={

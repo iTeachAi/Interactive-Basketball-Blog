@@ -46,8 +46,8 @@ def generate_personalized_blog(blog_answer):
         "original_title": blog_answer.blog.name,
         "original_summary": blog_answer.blog.summary,
         "original_content": blog_answer.blog.content,
-        "question": blog_answer.blog.question,
-        "answer": blog_answer.blog.answer,
+        "question": blog_answer.question,
+        "answer": blog_answer.answer,
     }
 
     response = requests.post(
