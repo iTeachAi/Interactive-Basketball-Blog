@@ -1,4 +1,3 @@
-
 import mimetypes
 from django.conf import settings
 import requests
@@ -7,7 +6,7 @@ def generate_question(user_type, blog_content):
     webhook_url = settings.N8N_WEBHOOK_URL
 
     data = {
-        "task": "get_user_question",
+        "task": "questionforuser",
         "type": user_type,
         "blog_content": blog_content,
     }
@@ -26,10 +25,18 @@ def generate_question(user_type, blog_content):
 
     output = payload[0].get("output")
 
-    if not isinstance(output, list):
-        raise ValueError("The webhook response has not output list.")
+    if isinstance(output, dict):
+        output = output.get("question")
 
-    return output
+    if isinstance(output, list):
+        if not output:
+            raise ValueError("The webhook response returned an empty question list.")
+        output = output[0]
+
+    if not isinstance(output, str):
+        raise ValueError("The webhook response did not return a valid question.")
+
+    return output.strip()
 
 
 def generate_blog(blog_questions):

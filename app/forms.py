@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import AiGenerated
+from .models import AiGenerated, BlogAnswer
 
 class ParticipantTypeForm(forms.ModelForm):
     class Meta:
@@ -9,5 +9,5 @@ class ParticipantTypeForm(forms.ModelForm):
 
 class AnswerQuestionForm(forms.ModelForm):
     class Meta:
-        model = AiGenerated
+        model = BlogAnswer
         fields = ["answer"]
