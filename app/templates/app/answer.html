@@ -394,6 +394,11 @@
                         </div>
                     </article>
                 {% endfor %}
+                {% if object.personalized_blog %}
+                    <a href="{% url 'personalized_blog' object.personalized_blog.pk %}">
+                        View Blog
+                    </a>
+                {% endif %}
             </section>
         {% else %}
             <section

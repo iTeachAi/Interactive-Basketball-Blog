@@ -39,21 +39,15 @@ def generate_question(user_type, blog_content):
     return output.strip()
 
 
-def generate_blog(blog_questions):
+def generate_personalized_blog(blog_answer):
     data = {
-        "task": "generate_blog",
-        "topic": blog_questions.generated_topic,
-        "principle": blog_questions.principle,
-        "question1": blog_questions.question1,
-        "answer1": blog_questions.answer1,
-        "question2": blog_questions.question2,
-        "answer2": blog_questions.answer2,
-        "question3": blog_questions.question3,
-        "answer3": blog_questions.answer3,
-        "question4": blog_questions.question4,
-        "answer4": blog_questions.answer4,
-        "question5": blog_questions.question5,
-        "answer5": blog_questions.answer5,
+        "task": "userblog",
+        "user_type": blog_answer.session.user_type,
+        "original_title": blog_answer.blog.name,
+        "original_summary": blog_answer.blog.summary,
+        "original_content": blog_answer.blog.content,
+        "question": blog_answer.blog.question,
+        "answer": blog_answer.blog.answer,
     }
 
     response = requests.post(
@@ -63,7 +57,6 @@ def generate_blog(blog_questions):
     )
 
     response.raise_for_status()
-
     payload = response.json()
 
     # Handle N8N response 
@@ -83,4 +76,8 @@ def generate_blog(blog_questions):
             "The blog webhook did not return a valid object."
         )
 
+    if not payload.get("content"):
+        raise ValueError(
+            "The webhook response did not contain blog content."
+        )
     return payload

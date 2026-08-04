@@ -33,6 +33,24 @@ class BlogAnswer(models.Model):
         on_delete=models.CASCADE,
         related_name='question_answers'
     )
-    question = models.CharField(max_length=500, editable=False)
-    answer = models.TextField(blank=True)
+    question = models.CharField(
+        max_length=500, 
+        blank=True,
+        null=True,
+        editable=False)
+    answer = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
+
+class PersonalizedBlog(models.Model):
+    answer = models.OneToOneField(
+        BlogAnswer,
+        on_delete=models.CASCADE,
+        related_name="personalized_blog",
+    )
+    title = models.CharField(max_length=200)
+    summary = models.TextField(blank=True)
+    content = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.title
