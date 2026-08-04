@@ -672,7 +672,7 @@
 
         <form
             method="post"
-            action="{% url 'blog:generate_blog' blog_questions.id %}"
+            action="{% url 'adminblog:generate_blog' blog_questions.id %}"
             class="inline-form mt-3"
         >
             {% csrf_token %}

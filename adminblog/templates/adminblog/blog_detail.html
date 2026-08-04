@@ -1,4 +1,4 @@
-{% extends "blog/base.html" %}
+{% extends "adminblog/base.html" %}
 
 {% block title %}{{ blog.name }}{% endblock %}
 
@@ -643,7 +643,7 @@
 
 ```
     <a
-        href="{% url 'blog:blog_list' %}"
+        href="{% url 'adminblog:blog_list' %}"
         class="breadcrumb-link reveal"
     >
         <i class="bi bi-arrow-left"></i>
@@ -777,7 +777,7 @@
                 </div>
 
                 <a
-                    href="{% url 'blog:blog_list' %}"
+                    href="{% url 'adminblog:blog_list' %}"
                     class="sidebar-action"
                 >
                     <i class="bi bi-journals"></i>
@@ -809,7 +809,7 @@
                 <div class="d-flex flex-column flex-sm-row flex-shrink-0 gap-2">
                     {% if admin %}
                         <a
-                            href="{% url 'blog:create_topic' %}"
+                            href="{% url 'adminblog:create_topic' %}"
                             class="primary-action"
                         >
                             <i class="bi bi-plus-circle"></i>
@@ -817,7 +817,7 @@
                         </a>
                     {% endif %}
                     <a
-                        href="{% url 'blog:blog_list' %}"
+                        href="{% url 'adminblog:blog_list' %}"
                         class="secondary-action"
                     >
                         <i class="bi bi-journal-richtext"></i>
