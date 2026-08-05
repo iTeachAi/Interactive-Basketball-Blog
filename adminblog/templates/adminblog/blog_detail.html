@@ -1,318 +1,240 @@
 {% extends "adminblog/base.html" %}
 
-{% block title %}{{ blog.name }}{% endblock %}
+{% block title %}{{ blog.name }} | Courtside{% endblock %}
 
 {% block content %}
-
 <style>
-    :root {
-        --page-bg: #f4f6f9;
-        --surface: rgba(255, 255, 255, 0.94);
-        --surface-solid: #ffffff;
-        --border: rgba(20, 27, 38, 0.09);
-        --border-strong: rgba(20, 27, 38, 0.16);
-
-        --ink: #11151c;
-        --ink-soft: #343b47;
-        --muted: #727b88;
-
-        --blue: #376cff;
-        --blue-dark: #244fc5;
-        --blue-soft: rgba(55, 108, 255, 0.09);
-
-        --lime: #c7ff3e;
-        --lime-dark: #9aca22;
-        --lime-soft: rgba(199, 255, 62, 0.18);
-
-        --success: #14855f;
-        --success-soft: rgba(20, 133, 95, 0.08);
-
-        --shadow:
-            0 24px 60px rgba(21, 29, 42, 0.09),
-            0 8px 20px rgba(21, 29, 42, 0.04);
-    }
-
-    body {
-        background: var(--page-bg);
-    }
+    @import url("https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap");
 
     .blog-detail-page {
-        position: relative;
+        --court-black: #0b0d10;
+        --charcoal-panel: #15181d;
+        --glass-white: rgba(255, 255, 255, 0.06);
+        --glass-strong: rgba(255, 255, 255, 0.09);
+        --glass-border: rgba(255, 255, 255, 0.12);
+        --net-orange: #d9622b;
+        --hardwood-amber: #e8a33d;
+        --chalk-white: #f4f2ec;
+        --smoke-grey: #959aa1;
+
         min-height: 100vh;
+        margin-inline: calc(50% - 50vw);
+        padding: 3rem 1rem 6rem;
         overflow: hidden;
-        color: var(--ink);
+        color: var(--chalk-white);
+        font-family: "Inter", sans-serif;
         background:
-            radial-gradient(
-                circle at 8% 5%,
-                rgba(255, 255, 255, 0.98),
-                transparent 25rem
-            ),
-            radial-gradient(
-                circle at 92% 12%,
-                rgba(55, 108, 255, 0.1),
-                transparent 28rem
-            ),
-            radial-gradient(
-                circle at 78% 92%,
-                rgba(199, 255, 62, 0.13),
-                transparent 27rem
-            ),
-            linear-gradient(
-                145deg,
-                #fafbfc 0%,
-                #eef1f5 50%,
-                #f8f9fb 100%
-            );
+            radial-gradient(circle at 90% 7%, rgba(217, 98, 43, 0.2), transparent 25rem),
+            radial-gradient(circle at 7% 78%, rgba(232, 163, 61, 0.08), transparent 27rem),
+            repeating-linear-gradient(90deg, transparent 0, transparent 9.95%, rgba(255, 255, 255, 0.022) 10%),
+            var(--court-black);
     }
 
-    .blog-detail-page::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-        opacity: 0.38;
-        background-image:
-            linear-gradient(
-                rgba(17, 21, 28, 0.025) 1px,
-                transparent 1px
-            ),
-            linear-gradient(
-                90deg,
-                rgba(17, 21, 28, 0.025) 1px,
-                transparent 1px
-            );
-        background-size: 58px 58px;
+    .blog-detail-page *,
+    .blog-detail-page *::before,
+    .blog-detail-page *::after {
+        box-sizing: border-box;
     }
 
-    .page-shell {
-        position: relative;
-        z-index: 1;
+    .article-shell {
+        width: min(100%, 1180px);
+        margin: 0 auto;
     }
 
-    .chrome-panel {
-        position: relative;
-        overflow: hidden;
-        border: 1px solid rgba(255, 255, 255, 0.95);
-        border-radius: 1.75rem;
-        background:
-            linear-gradient(
-                145deg,
-                rgba(255, 255, 255, 0.98),
-                rgba(241, 244, 247, 0.9) 50%,
-                rgba(221, 226, 232, 0.8)
-            );
-        box-shadow:
-            var(--shadow),
-            inset 0 1px 0 #ffffff;
-        backdrop-filter: blur(20px);
-        -webkit-backdrop-filter: blur(20px);
+    .gloss-panel {
+        background: var(--glass-white);
+        border: 1px solid var(--glass-border);
+        border-radius: 14px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
     }
 
-    .chrome-panel::before {
-        content: "";
-        position: absolute;
-        top: -90%;
-        left: -25%;
-        width: 35%;
-        height: 280%;
-        pointer-events: none;
-        transform: rotate(20deg);
-        background:
-            linear-gradient(
-                90deg,
-                transparent,
-                rgba(255, 255, 255, 0.95),
-                transparent
-            );
-        opacity: 0.5;
-    }
-
-    .breadcrumb-link {
+    .back-link {
         display: inline-flex;
         align-items: center;
-        gap: 0.45rem;
-        margin-bottom: 1.25rem;
-        color: var(--blue);
-        font-size: 0.83rem;
-        font-weight: 800;
+        gap: 0.55rem;
+        margin-bottom: 1rem;
+        color: var(--smoke-grey);
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.09em;
         text-decoration: none;
-        transition:
-            color 180ms ease,
-            transform 180ms ease;
+        text-transform: uppercase;
+        transition: color 200ms ease, transform 200ms ease;
     }
 
-    .breadcrumb-link:hover {
-        color: var(--blue-dark);
-        transform: translateX(-3px);
+    .back-link:hover {
+        color: var(--hardwood-amber);
+        transform: translateX(-4px);
     }
 
     .article-hero {
-        padding: clamp(1.5rem, 5vw, 4rem);
-        margin-bottom: 1.5rem;
+        position: relative;
+        padding: clamp(2rem, 6vw, 5rem);
+        overflow: hidden;
+        animation: articleFadeUp 550ms ease-out both;
     }
 
-    .article-kicker {
-        display: inline-flex;
+    .article-hero::before {
+        position: absolute;
+        top: -11rem;
+        right: -9rem;
+        width: 30rem;
+        height: 30rem;
+        content: "";
+        border: 1px solid var(--glass-border);
+        border-radius: 50%;
+        box-shadow: 0 0 0 3rem rgba(255, 255, 255, 0.018), 0 0 0 7rem rgba(255, 255, 255, 0.012);
+        pointer-events: none;
+    }
+
+    .article-hero::after {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: 2px;
+        content: "";
+        background: linear-gradient(90deg, var(--net-orange), var(--hardwood-amber), transparent 80%);
+    }
+
+    .article-kicker,
+    .summary-label,
+    .sidebar-kicker,
+    .footer-kicker {
+        position: relative;
+        display: flex;
         align-items: center;
-        gap: 0.5rem;
-        margin-bottom: 1rem;
-        color: var(--blue);
-        font-size: 0.75rem;
-        font-weight: 850;
+        gap: 0.65rem;
+        color: var(--hardwood-amber);
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.69rem;
+        font-weight: 600;
         letter-spacing: 0.13em;
         text-transform: uppercase;
     }
 
-    .article-title {
-        max-width: 980px;
-        margin-bottom: 1.2rem;
-        color: var(--ink);
-        font-size: clamp(2.5rem, 7vw, 5.4rem);
-        font-weight: 850;
-        line-height: 0.98;
-        letter-spacing: -0.06em;
+    .article-kicker {
+        margin: 0 0 1rem;
     }
 
-    .metallic-text {
-        color: transparent;
-        background:
-            linear-gradient(
-                180deg,
-                #171b22 0%,
-                #555d68 32%,
-                #aeb5be 54%,
-                #4d5560 74%,
-                #171b22 100%
-            );
-        background-clip: text;
-        -webkit-background-clip: text;
+    .article-kicker::before {
+        width: 2.5rem;
+        height: 2px;
+        content: "";
+        background: var(--net-orange);
+    }
+
+    .article-title {
+        position: relative;
+        max-width: 940px;
+        margin: 0;
+        color: var(--chalk-white);
+        font-family: "Anton", sans-serif;
+        font-size: clamp(3rem, 7vw, 6.4rem);
+        font-weight: 400;
+        line-height: 0.95;
+        letter-spacing: -0.035em;
+        text-transform: uppercase;
     }
 
     .article-subtitle {
-        max-width: 760px;
-        margin-bottom: 1.5rem;
-        color: var(--muted);
-        font-size: 1.05rem;
+        position: relative;
+        max-width: 780px;
+        margin: 1.4rem 0 0;
+        color: var(--smoke-grey);
+        font-size: 1rem;
         line-height: 1.75;
     }
 
     .article-meta {
+        position: relative;
         display: flex;
         flex-wrap: wrap;
-        align-items: center;
-        gap: 0.75rem;
+        gap: 0.65rem;
+        margin-top: 1.75rem;
     }
 
-    .meta-item,
-    .category-badge,
-    .published-badge {
+    .meta-chip {
         display: inline-flex;
         align-items: center;
         gap: 0.45rem;
-        padding: 0.5rem 0.78rem;
+        padding: 0.55rem 0.75rem;
+        color: var(--smoke-grey);
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.67rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        background: var(--glass-white);
+        border: 1px solid var(--glass-border);
         border-radius: 999px;
-        font-size: 0.75rem;
-        font-weight: 800;
     }
 
-    .meta-item {
-        border: 1px solid var(--border);
-        color: var(--muted);
-        background:
-            linear-gradient(
-                145deg,
-                #ffffff,
-                #edf0f4
-            );
-        box-shadow:
-            inset 0 1px 0 #ffffff,
-            0 6px 14px rgba(21, 29, 42, 0.05);
+    .meta-chip i,
+    .meta-chip--accent {
+        color: var(--hardwood-amber);
     }
 
-    .meta-item i {
-        color: var(--blue);
-    }
-
-    .category-badge {
-        border: 1px solid rgba(55, 108, 255, 0.15);
-        color: var(--blue);
-        background: var(--blue-soft);
-    }
-
-    .published-badge {
-        border: 1px solid rgba(20, 133, 95, 0.15);
-        color: var(--success);
-        background: var(--success-soft);
+    .status-dot {
+        width: 0.42rem;
+        height: 0.42rem;
+        background: var(--net-orange);
+        border-radius: 50%;
+        box-shadow: 0 0 0 4px rgba(217, 98, 43, 0.12);
     }
 
     .article-layout {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 280px;
-        gap: 1.5rem;
+        grid-template-columns: minmax(0, 1fr) 290px;
+        gap: 1rem;
         align-items: start;
+        margin-top: 1rem;
     }
 
-    .article-content-panel {
-        padding: clamp(1.35rem, 4vw, 3.25rem);
+    .content-panel,
+    .sidebar-panel,
+    .article-footer {
+        animation: articleFadeUp 550ms 80ms ease-out both;
+    }
+
+    .content-panel {
+        padding: clamp(1.5rem, 4vw, 3.25rem);
     }
 
     .summary-panel {
         position: relative;
         margin-bottom: 2rem;
-        padding: 1.35rem 1.4rem 1.35rem 1.55rem;
+        padding: 1.4rem 1.5rem;
         overflow: hidden;
-        border: 1px solid rgba(55, 108, 255, 0.13);
-        border-radius: 1.25rem;
-        background:
-            linear-gradient(
-                145deg,
-                rgba(232, 238, 255, 0.92),
-                rgba(255, 255, 255, 0.96)
-            );
-    }
-
-    .summary-panel::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 5px;
-        height: 100%;
-        background:
-            linear-gradient(
-                180deg,
-                var(--blue),
-                var(--lime)
-            );
+        background: var(--glass-strong);
+        border: 1px solid var(--glass-border);
+        border-left: 2px solid var(--net-orange);
+        border-radius: 14px;
     }
 
     .summary-label {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.45rem;
-        margin-bottom: 0.65rem;
-        color: var(--blue);
-        font-size: 0.73rem;
-        font-weight: 850;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
+        margin-bottom: 0.75rem;
     }
 
     .summary-text {
-        color: var(--ink-soft);
-        font-size: 1.05rem;
-        font-weight: 700;
+        color: var(--chalk-white);
+        font-size: 1rem;
+        font-weight: 600;
         line-height: 1.75;
     }
 
-    .summary-text p:last-child {
+    .summary-text p:last-child,
+    .article-content p:last-child {
         margin-bottom: 0;
     }
 
     .article-content {
-        color: var(--ink-soft);
-        font-size: 1.03rem;
-        line-height: 1.9;
+        color: #c4c7cb;
+        font-size: 1.02rem;
+        line-height: 1.92;
     }
 
     .article-content p {
@@ -321,22 +243,20 @@
 
     .article-content p:first-child::first-letter {
         float: left;
-        margin: 0.08rem 0.55rem 0 0;
-        color: var(--blue);
-        font-size: 4.4rem;
-        font-weight: 850;
+        margin: 0.1rem 0.55rem 0 0;
+        color: var(--net-orange);
+        font-family: "Anton", sans-serif;
+        font-size: 4.6rem;
         line-height: 0.78;
     }
 
     .article-content strong {
-        color: var(--ink);
-        font-weight: 800;
+        color: var(--chalk-white);
     }
 
     .article-content a {
-        color: var(--blue);
-        font-weight: 700;
-        text-decoration-thickness: 2px;
+        color: var(--hardwood-amber);
+        font-weight: 600;
         text-underline-offset: 3px;
     }
 
@@ -347,244 +267,181 @@
     }
 
     .article-content li {
-        margin-bottom: 0.65rem;
+        margin-bottom: 0.55rem;
     }
 
     .article-content blockquote {
         margin: 2rem 0;
         padding: 1.25rem 1.4rem;
-        border-left: 4px solid var(--lime-dark);
-        border-radius: 0 1rem 1rem 0;
-        color: var(--ink);
-        background: var(--lime-soft);
-        font-size: 1.1rem;
-        font-weight: 700;
-        line-height: 1.7;
-    }
-
-    .article-divider {
-        width: 100%;
-        height: 1px;
-        margin: 2rem 0;
-        border: 0;
-        background:
-            linear-gradient(
-                90deg,
-                transparent,
-                rgba(20, 27, 38, 0.14),
-                transparent
-            );
+        color: var(--chalk-white);
+        font-weight: 600;
+        line-height: 1.75;
+        background: rgba(232, 163, 61, 0.08);
+        border-left: 3px solid var(--hardwood-amber);
+        border-radius: 0 14px 14px 0;
     }
 
     .sidebar-panel {
         position: sticky;
-        top: 1.25rem;
-        padding: 1.2rem;
+        top: 1rem;
+        padding: 1.35rem;
     }
 
-    .sidebar-label {
-        margin-bottom: 0.3rem;
-        color: var(--blue);
-        font-size: 0.72rem;
-        font-weight: 850;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
+    .sidebar-kicker {
+        margin: 0 0 0.55rem;
     }
 
     .sidebar-title {
-        margin-bottom: 1rem;
-        color: var(--ink);
-        font-size: 1.05rem;
-        font-weight: 850;
+        margin: 0 0 1rem;
+        color: var(--chalk-white);
+        font-family: "Anton", sans-serif;
+        font-size: 1.85rem;
+        font-weight: 400;
+        line-height: 1;
+        text-transform: uppercase;
     }
 
-    .sidebar-item {
-        display: flex;
-        gap: 0.75rem;
-        padding: 0.9rem 0;
-        border-bottom: 1px solid rgba(20, 27, 38, 0.07);
-    }
-
-    .sidebar-item:last-of-type {
-        border-bottom: 0;
-    }
-
-    .sidebar-icon {
+    .framework-item {
         display: grid;
-        flex: 0 0 auto;
-        width: 2.15rem;
-        height: 2.15rem;
+        grid-template-columns: 2.4rem minmax(0, 1fr);
+        gap: 0.8rem;
+        padding: 1rem 0;
+        border-top: 1px solid var(--glass-border);
+    }
+
+    .framework-icon {
+        display: grid;
+        width: 2.4rem;
+        height: 2.4rem;
         place-items: center;
-        border-radius: 0.75rem;
-        color: var(--blue);
-        background: var(--blue-soft);
-        font-size: 0.85rem;
+        color: var(--hardwood-amber);
+        background: var(--glass-white);
+        border: 1px solid var(--glass-border);
+        border-radius: 10px;
     }
 
-    .sidebar-item strong {
+    .framework-item strong {
         display: block;
-        margin-bottom: 0.15rem;
-        color: var(--ink);
-        font-size: 0.8rem;
+        margin-bottom: 0.25rem;
+        color: var(--chalk-white);
+        font-size: 0.82rem;
     }
 
-    .sidebar-item span {
-        display: block;
-        color: var(--muted);
+    .framework-item p {
+        margin: 0;
+        color: var(--smoke-grey);
         font-size: 0.75rem;
-        line-height: 1.45;
+        line-height: 1.55;
     }
 
-    .sidebar-action {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.5rem;
-        width: 100%;
-        margin-top: 1rem;
-        padding: 0.78rem 1rem;
-        border: 1px solid var(--border);
-        border-radius: 999px;
-        color: var(--ink);
-        background:
-            linear-gradient(
-                145deg,
-                #ffffff,
-                #edf0f4
-            );
-        box-shadow:
-            0 8px 18px rgba(21, 29, 42, 0.06),
-            inset 0 1px 0 #ffffff;
-        font-size: 0.8rem;
-        font-weight: 850;
-        text-decoration: none;
-        transition:
-            transform 180ms ease,
-            color 180ms ease,
-            border-color 180ms ease;
-    }
-
-    .sidebar-action:hover {
-        color: var(--blue);
-        border-color: rgba(55, 108, 255, 0.25);
-        transform: translateY(-2px);
-    }
-
-    .article-footer {
-        margin-top: 1.5rem;
-        padding: clamp(1.35rem, 4vw, 2rem);
-    }
-
-    .footer-copy {
-        margin-bottom: 1rem;
-        color: var(--muted);
-        line-height: 1.65;
-    }
-
+    .sidebar-action,
     .primary-action,
     .secondary-action {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 0.5rem;
-        min-height: 46px;
-        padding: 0.78rem 1.15rem;
-        border-radius: 999px;
-        font-size: 0.83rem;
-        font-weight: 850;
+        gap: 0.55rem;
+        min-height: 44px;
+        padding: 0.8rem 1rem;
+        color: var(--chalk-white);
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.07em;
         text-decoration: none;
-        transition:
-            transform 200ms ease,
-            box-shadow 200ms ease,
-            border-color 200ms ease,
-            color 200ms ease;
+        text-transform: uppercase;
+        border-radius: 12px;
+        transition: color 220ms ease, background 220ms ease, border-color 220ms ease, transform 220ms ease;
+    }
+
+    .sidebar-action {
+        width: 100%;
+        margin-top: 0.75rem;
+        background: var(--glass-white);
+        border: 1px solid var(--glass-border);
+    }
+
+    .sidebar-action:hover,
+    .secondary-action:hover {
+        color: var(--hardwood-amber);
+        background: var(--glass-strong);
+        border-color: rgba(232, 163, 61, 0.35);
+        transform: translateY(-3px);
+    }
+
+    .article-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+        margin-top: 1rem;
+        padding: clamp(1.5rem, 4vw, 2.5rem);
+    }
+
+    .footer-kicker {
+        margin: 0 0 0.65rem;
+    }
+
+    .footer-title {
+        margin: 0;
+        color: var(--chalk-white);
+        font-family: "Anton", sans-serif;
+        font-size: clamp(1.8rem, 4vw, 2.7rem);
+        font-weight: 400;
+        line-height: 1;
+        text-transform: uppercase;
+    }
+
+    .footer-copy {
+        max-width: 680px;
+        margin: 0.7rem 0 0;
+        color: var(--smoke-grey);
+        font-size: 0.84rem;
+        line-height: 1.65;
+    }
+
+    .footer-actions {
+        display: flex;
+        flex-shrink: 0;
+        gap: 0.65rem;
     }
 
     .primary-action {
-        position: relative;
-        overflow: hidden;
-        border: 1px solid rgba(154, 202, 34, 0.5);
-        color: #111508;
-        background:
-            linear-gradient(
-                135deg,
-                #efffc7 0%,
-                var(--lime) 46%,
-                #a8d927 100%
-            );
-        box-shadow:
-            0 13px 28px rgba(154, 202, 34, 0.22),
-            inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    }
-
-    .primary-action::after {
-        content: "";
-        position: absolute;
-        top: -70%;
-        left: -45%;
-        width: 24%;
-        height: 240%;
-        transform: rotate(18deg);
-        background:
-            linear-gradient(
-                90deg,
-                transparent,
-                rgba(255, 255, 255, 0.9),
-                transparent
-            );
-        transition: left 520ms ease;
+        color: var(--chalk-white);
+        background: var(--net-orange);
+        border: 1px solid var(--net-orange);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
     }
 
     .primary-action:hover {
-        color: #111508;
+        color: var(--court-black);
+        background: var(--hardwood-amber);
+        border-color: var(--hardwood-amber);
         transform: translateY(-3px);
-        box-shadow:
-            0 18px 38px rgba(154, 202, 34, 0.29),
-            inset 0 1px 0 #ffffff;
-    }
-
-    .primary-action:hover::after {
-        left: 125%;
     }
 
     .secondary-action {
-        border: 1px solid var(--border);
-        color: var(--ink);
-        background:
-            linear-gradient(
-                145deg,
-                #ffffff,
-                #edf0f4
-            );
-        box-shadow:
-            0 8px 18px rgba(21, 29, 42, 0.06),
-            inset 0 1px 0 #ffffff;
+        background: var(--glass-white);
+        border: 1px solid var(--glass-border);
     }
 
-    .secondary-action:hover {
-        color: var(--blue);
-        border-color: rgba(55, 108, 255, 0.25);
-        transform: translateY(-2px);
+    .back-link:focus-visible,
+    .sidebar-action:focus-visible,
+    .primary-action:focus-visible,
+    .secondary-action:focus-visible {
+        outline: 2px solid var(--hardwood-amber);
+        outline-offset: 4px;
     }
 
-    @keyframes pageReveal {
+    @keyframes articleFadeUp {
         from {
             opacity: 0;
-            transform: translateY(18px);
+            transform: translateY(12px);
         }
-
         to {
             opacity: 1;
             transform: translateY(0);
         }
-    }
-
-    .reveal {
-        animation: pageReveal 650ms ease both;
-    }
-
-    .reveal-delay {
-        animation: pageReveal 650ms 120ms ease both;
     }
 
     @media (max-width: 991.98px) {
@@ -596,243 +453,201 @@
             position: relative;
             top: auto;
         }
+
+        .article-footer {
+            align-items: stretch;
+            flex-direction: column;
+        }
     }
 
     @media (max-width: 767.98px) {
-        .article-title {
-            font-size: clamp(2.35rem, 12vw, 3.9rem);
+        .blog-detail-page {
+            padding-top: 2rem;
         }
 
-        .article-meta {
+        .article-hero,
+        .content-panel,
+        .sidebar-panel,
+        .article-footer {
+            padding: 1.5rem;
+        }
+
+        .article-meta,
+        .footer-actions {
             align-items: stretch;
+            flex-direction: column;
         }
 
-        .meta-item,
-        .category-badge,
-        .published-badge {
-            justify-content: center;
-        }
-
+        .meta-chip,
         .primary-action,
         .secondary-action {
             width: 100%;
+            justify-content: center;
         }
 
         .article-content {
             font-size: 0.98rem;
-            line-height: 1.8;
+            line-height: 1.82;
         }
 
         .article-content p:first-child::first-letter {
-            font-size: 3.6rem;
+            font-size: 3.7rem;
         }
     }
 
     @media (prefers-reduced-motion: reduce) {
-        *,
-        *::before,
-        *::after {
-            animation-duration: 0.01ms !important;
-            transition-duration: 0.01ms !important;
+        .blog-detail-page *,
+        .blog-detail-page *::before,
+        .blog-detail-page *::after {
+            animation-duration: 1ms !important;
+            animation-delay: 0ms !important;
+            transition-duration: 200ms !important;
+        }
+
+        .back-link:hover,
+        .sidebar-action:hover,
+        .primary-action:hover,
+        .secondary-action:hover {
+            transform: none;
         }
     }
 </style>
 
 <main class="blog-detail-page">
-    <div class="container page-shell py-4 py-lg-5">
+    <div class="article-shell">
+        <a href="{% url 'adminblog:blog_list' %}" class="back-link">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            Back to Published Blogs
+        </a>
 
-```
-    <a
-        href="{% url 'adminblog:blog_list' %}"
-        class="breadcrumb-link reveal"
-    >
-        <i class="bi bi-arrow-left"></i>
-        Back to Published Blogs
-    </a>
-
-    <article>
-
-        <header class="chrome-panel article-hero reveal">
-
-            <span class="article-kicker">
-                <i class="bi bi-journal-text"></i>
-                Basketball Knowledge Article
-            </span>
-
-            <h1 class="article-title">
-                {{ blog.name }}
-            </h1>
-
-            {% if blog.title %}
-                <p class="article-subtitle">
-                    {{ blog.title }}
+        <article>
+            <header class="gloss-panel article-hero">
+                <p class="article-kicker">
+                    <i class="bi bi-journal-text" aria-hidden="true"></i>
+                    Basketball Knowledge Article
                 </p>
-            {% endif %}
 
-            <div class="article-meta">
+                <h1 class="article-title">{{ blog.name }}</h1>
 
-                {% if blog.category %}
-                    <span class="category-badge">
-                        <i class="bi bi-tag"></i>
-                        {{ blog.category }}
-                    </span>
+                {% if blog.title %}
+                    <p class="article-subtitle">{{ blog.title }}</p>
                 {% endif %}
 
-                {% if blog.author %}
-                    <span class="meta-item">
-                        <i class="bi bi-person"></i>
-                        {{ blog.author }}
-                    </span>
-                {% endif %}
-
-                {% if blog.date %}
-                    <span class="meta-item">
-                        <i class="bi bi-calendar3"></i>
-                        {{ blog.date|date:"F j, Y" }}
-                    </span>
-                {% endif %}
-
-                <span class="published-badge">
-                    <i
-                        class="bi bi-circle-fill"
-                        style="font-size: 0.4rem;"
-                    ></i>
-                    Published
-                </span>
-
-            </div>
-
-        </header>
-
-        <div class="article-layout">
-
-            <section class="chrome-panel article-content-panel reveal-delay">
-
-                {% if blog.summary %}
-                    <div class="summary-panel">
-                        <span class="summary-label">
-                            <i class="bi bi-lightbulb"></i>
-                            Central Lesson
+                <div class="article-meta" aria-label="Article information">
+                    {% if blog.category %}
+                        <span class="meta-chip meta-chip--accent">
+                            <i class="bi bi-tag" aria-hidden="true"></i>
+                            {{ blog.category }}
                         </span>
+                    {% endif %}
 
-                        <div class="summary-text">
-                            {{ blog.summary|linebreaks }}
+                    {% if blog.author %}
+                        <span class="meta-chip">
+                            <i class="bi bi-person" aria-hidden="true"></i>
+                            {{ blog.author }}
+                        </span>
+                    {% endif %}
+
+                    {% if blog.date %}
+                        <time class="meta-chip" datetime="{{ blog.date|date:'Y-m-d' }}">
+                            <i class="bi bi-calendar3" aria-hidden="true"></i>
+                            {{ blog.date|date:"F j, Y" }}
+                        </time>
+                    {% endif %}
+
+                    <span class="meta-chip">
+                        <span class="status-dot" aria-hidden="true"></span>
+                        Published
+                    </span>
+                </div>
+            </header>
+
+            <div class="article-layout">
+                <section class="gloss-panel content-panel">
+                    {% if blog.summary %}
+                        <div class="summary-panel">
+                            <span class="summary-label">
+                                <i class="bi bi-lightbulb" aria-hidden="true"></i>
+                                Central Lesson
+                            </span>
+
+                            <div class="summary-text">
+                                {{ blog.summary|linebreaks }}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <div class="article-content">
+                        {{ blog.content|linebreaks }}
+                    </div>
+                </section>
+
+                <aside class="gloss-panel sidebar-panel">
+                    <p class="sidebar-kicker">Article Framework</p>
+                    <h2 class="sidebar-title">Built for clear understanding</h2>
+
+                    <div class="framework-item">
+                        <span class="framework-icon">
+                            <i class="bi bi-search" aria-hidden="true"></i>
+                        </span>
+                        <div>
+                            <strong>Investigation</strong>
+                            <p>Begins with a focused basketball question.</p>
                         </div>
                     </div>
-                {% endif %}
 
-                <div class="article-content">
-                    {{ blog.content|linebreaks }}
-                </div>
-
-            </section>
-
-            <aside class="chrome-panel sidebar-panel reveal-delay">
-
-                <p class="sidebar-label">
-                    Article Framework
-                </p>
-
-                <h2 class="sidebar-title">
-                    Built for clear understanding
-                </h2>
-
-                <div class="sidebar-item">
-                    <span class="sidebar-icon">
-                        <i class="bi bi-search"></i>
-                    </span>
-
-                    <div>
-                        <strong>Investigation</strong>
-                        <span>
-                            Begins with a focused basketball question.
+                    <div class="framework-item">
+                        <span class="framework-icon">
+                            <i class="bi bi-diagram-3" aria-hidden="true"></i>
                         </span>
+                        <div>
+                            <strong>Systems</strong>
+                            <p>Connects actions, decisions, and consequences.</p>
+                        </div>
                     </div>
-                </div>
 
-                <div class="sidebar-item">
-                    <span class="sidebar-icon">
-                        <i class="bi bi-diagram-3"></i>
-                    </span>
-
-                    <div>
-                        <strong>Systems</strong>
-                        <span>
-                            Connects actions, decisions, and consequences.
+                    <div class="framework-item">
+                        <span class="framework-icon">
+                            <i class="bi bi-bullseye" aria-hidden="true"></i>
                         </span>
+                        <div>
+                            <strong>Development</strong>
+                            <p>Turns knowledge into repeatable application.</p>
+                        </div>
                     </div>
-                </div>
 
-                <div class="sidebar-item">
-                    <span class="sidebar-icon">
-                        <i class="bi bi-bullseye"></i>
-                    </span>
+                    <a href="{% url 'adminblog:blog_list' %}" class="sidebar-action">
+                        <i class="bi bi-journals" aria-hidden="true"></i>
+                        Browse More Articles
+                    </a>
+                </aside>
+            </div>
 
-                    <div>
-                        <strong>Development</strong>
-                        <span>
-                            Turns knowledge into repeatable application.
-                        </span>
-                    </div>
-                </div>
-
-                <a
-                    href="{% url 'adminblog:blog_list' %}"
-                    class="sidebar-action"
-                >
-                    <i class="bi bi-journals"></i>
-                    Browse More Articles
-                </a>
-
-            </aside>
-
-        </div>
-
-        <footer class="chrome-panel article-footer reveal-delay">
-            <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
-
+            <footer class="gloss-panel article-footer">
                 <div>
-                    <p class="section-kicker mb-2">
-                        Continue Building
-                    </p>
-
-                    <h2 class="h4 fw-bold mb-2">
-                        Turn your next basketball idea into a complete lesson.
-                    </h2>
-
-                    <p class="footer-copy mb-0">
-                        Begin with the concept, investigate the gaps, and build
-                        the message until it carries through the entire game.
+                    <p class="footer-kicker">Continue Building</p>
+                    <h2 class="footer-title">Turn the next idea into a complete lesson.</h2>
+                    <p class="footer-copy">
+                        Begin with the concept, investigate the gaps, and build the message
+                        until it carries through the entire game.
                     </p>
                 </div>
 
-                <div class="d-flex flex-column flex-sm-row flex-shrink-0 gap-2">
+                <div class="footer-actions">
                     {% if admin %}
-                        <a
-                            href="{% url 'adminblog:create_topic' %}"
-                            class="primary-action"
-                        >
-                            <i class="bi bi-plus-circle"></i>
+                        <a href="{% url 'adminblog:create_topic' %}" class="primary-action">
+                            <i class="bi bi-plus-circle" aria-hidden="true"></i>
                             Create New Topic
                         </a>
                     {% endif %}
-                    <a
-                        href="{% url 'adminblog:blog_list' %}"
-                        class="secondary-action"
-                    >
-                        <i class="bi bi-journal-richtext"></i>
+
+                    <a href="{% url 'adminblog:blog_list' %}" class="secondary-action">
+                        <i class="bi bi-journal-richtext" aria-hidden="true"></i>
                         View All Blogs
                     </a>
                 </div>
-
-            </div>
-        </footer>
-
-    </article>
-
-</div>
-```
-
+            </footer>
+        </article>
+    </div>
 </main>
-
 {% endblock %}

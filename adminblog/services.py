@@ -1,35 +1,92 @@
-
-import mimetypes
 from django.conf import settings
 import requests
 
 
 def generate_topics(lesson_description):
-    webhook_url = settings.N8N_WEBHOOK_URL
-
     data = {
         "task": "topics",
         "lesson": lesson_description,
     }
-    if data:
-        response = requests.post(
-            webhook_url,
-            data=data,
-            timeout=120,
-        )
 
+    response = requests.post(
+        settings.N8N_WEBHOOK_URL,
+        data=data,
+        timeout=120,
+    )
     response.raise_for_status()
+
     payload = response.json()
 
     if not isinstance(payload, list) or not payload:
-        raise ValueError("The webhook returned an invalid response")
+        raise ValueError("The webhook returned an invalid response.")
 
-    output = payload[0].get("output")
+    first_item = payload[0]
 
-    if not isinstance(output, list):
-        raise ValueError("The webhook response has not output list.")
+    if not isinstance(first_item, dict):
+        raise ValueError("The first webhook result was not an object.")
 
-    return output
+    output = first_item.get("output")
+
+    if not isinstance(output, dict):
+        raise ValueError("The webhook output was not a valid object.")
+
+    lesson_focus = output.get("lesson_focus", "")
+    blog_options = output.get("blog_options")
+
+    if not isinstance(blog_options, list) or not blog_options:
+        raise ValueError("The webhook did not return any blog options.")
+
+    normalized_topics = []
+
+    for index, option in enumerate(blog_options):
+        option_number = index + 1
+
+        if not isinstance(option, dict):
+            raise ValueError(
+                f"Blog option {option_number} was not an object."
+            )
+
+        title = option.get("title", "")
+        questions = option.get("questions")
+
+        if not isinstance(title, str) or not title.strip():
+            raise ValueError(
+                f"Blog option {option_number} did not contain a title."
+            )
+
+        if not isinstance(questions, list):
+            raise ValueError(
+                f"Blog option {option_number} did not contain a question list."
+            )
+
+        if len(questions) < 5:
+            raise ValueError(
+                f"Blog option {option_number} contained fewer than five questions."
+            )
+
+        first_five_questions = questions[:5]
+
+        if not all(
+            isinstance(question, str) and question.strip()
+            for question in first_five_questions
+        ):
+            raise ValueError(
+                f"Blog option {option_number} contained an invalid question."
+            )
+
+        normalized_topics.append(
+            {
+                "topic": title.strip(),
+                "principle": lesson_focus,
+                "questions": [
+                    question.strip()
+                    for question in first_five_questions
+                ],
+            }
+        )
+
+    return normalized_topics
+
 
 def generate_blog(blog_questions):
     data = {
@@ -53,26 +110,34 @@ def generate_blog(blog_questions):
         data=data,
         timeout=120,
     )
-
     response.raise_for_status()
 
     payload = response.json()
 
-    # Handle N8N response 
+    # n8n may wrap its result in one or more lists or "output" objects.
+    while True:
+        if isinstance(payload, list):
+            if not payload:
+                raise ValueError(
+                    "The blog webhook returned an empty list."
+                )
+            payload = payload[0]
+            continue
 
-    if isinstance(payload, list):
-        if not payload:
-            raise ValueError(
-                "The blog webhook returned a empty list."
-            )
-        payload = payload[0]
+        if isinstance(payload, dict) and "output" in payload:
+            payload = payload["output"]
+            continue
 
-    if isinstance(payload, dict) and "output" in payload:
-        payload = payload["output"]
+        break
 
     if not isinstance(payload, dict):
         raise ValueError(
             "The blog webhook did not return a valid object."
+        )
+
+    if not payload.get("content"):
+        raise ValueError(
+            "The blog webhook response did not contain blog content."
         )
 
     return payload

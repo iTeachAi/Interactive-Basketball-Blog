@@ -60,16 +60,20 @@ def generate_personalized_blog(blog_answer):
     payload = response.json()
 
     # Handle N8N response 
+    while True:
+        if isinstance(payload, list):
+            if not payload:
+                raise ValueError(
+                    "The blog webhook returned a empty list."
+                )
+            payload = payload[0]
+            continue
 
-    if isinstance(payload, list):
-        if not payload:
-            raise ValueError(
-                "The blog webhook returned a empty list."
-            )
-        payload = payload[0]
+        if isinstance(payload, dict) and "output" in payload:
+            payload = payload["output"]
+            continue
 
-    if isinstance(payload, dict) and "output" in payload:
-        payload = payload["output"]
+        break
 
     if not isinstance(payload, dict):
         raise ValueError(

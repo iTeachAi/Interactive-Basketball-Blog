@@ -95,13 +95,15 @@ class UserAnswerView(UpdateView):
     form_class = AnswerQuestionForm
 
 
+
     def form_valid(self, form):
         self.object = form.save()
 
+
         try:
             result = generate_personalized_blog(self.object)
-            self.personalized_blog = None
-            self.personalized_blog, created = (
+
+            personalized_blog, created = (
                 PersonalizedBlog.objects.update_or_create(
                     answer=self.object,
                     defaults={
@@ -115,23 +117,37 @@ class UserAnswerView(UpdateView):
                 )
             )
 
+            self.request.session["personalized_blog_id"] = (
+                personalized_blog.pk
+            )
+
             messages.success(
                 self.request,
                 "Your personalized blog was created"
             )
         except Exception as error:
+            self.request.session.pop(
+                "personalized_blog_id",
+                None,
+            )
+
             messages.error(
                 self.request,
-                f"Your answer was saved, but the personlized blog "
-                f"could not be created: {error}",
+                f"Your answer was saved, but the blog was not created"
+                f"{error}",
             )
 
         return HttpResponseRedirect(self.get_success_url())
-    
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["question"] = self.object.question
+        return context
+
     def get_success_url(self):
         return reverse(
-            "user_question", 
-            kwargs={"pk": self.object.pk})
+            "blog_answers", 
+            kwargs={"blog_id": self.object.blog_id})
 
 
 class BlogAnswersView(DetailView):
@@ -147,6 +163,21 @@ class BlogAnswersView(DetailView):
             .exclude(answer="")
             .order_by("?")[:3]
         )
+        personalized_blog_id = self.request.session.get(
+            "personalized_blog_id"
+        )
+
+        context["personalized_blog"]= None
+
+        if personalized_blog_id:
+            context["personalized_blog"] = (
+                PersonalizedBlog.objects
+                .filter(
+                    pk=personalized_blog_id,
+                    answer__blog=self.object,
+                )
+                .first()
+            )
         return context
 
 

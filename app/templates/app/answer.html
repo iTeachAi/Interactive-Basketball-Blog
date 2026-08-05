@@ -330,6 +330,13 @@
 </style>
 
 <main class="perspectives-page">
+    {% if messages %}
+        {% for message in messages %}
+            <p class="{{ message.tags }}">
+                {{ message }}
+            </p>
+        {% endfor %}
+    {% endif %}
     <div class="perspectives-shell">
         <header class="perspectives-header">
             <div>
@@ -394,10 +401,17 @@
                         </div>
                     </article>
                 {% endfor %}
-                {% if object.personalized_blog %}
-                    <a href="{% url 'personalized_blog' object.personalized_blog.pk %}">
-                        View Blog
-                    </a>
+                {% if personalized_blog %}
+                    <section class="personalized-blog-action">
+                        <h2>Your personalized breakdown is ready</h2>
+
+                        <a
+                            href="{% url 'personalized_blog' personalized_blog.pk %}"
+                            class="personalized-blog-button"
+                        >
+                            View Your Personalized Blog
+                        </a>
+                    </section>
                 {% endif %}
             </section>
         {% else %}

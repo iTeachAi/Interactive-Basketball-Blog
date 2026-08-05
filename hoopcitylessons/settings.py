@@ -129,7 +129,7 @@ STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # N8N Webhook Configuration 
-N8N_WEBHOOK_URL = os.getenv('N8N_TEST_WEBHOOK_URL')
+N8N_WEBHOOK_URL = os.getenv('N8N_WEBHOOK_URL')
 
 if not N8N_WEBHOOK_URL:
     raise RuntimeError("N8N_WEBHOOK_URL is not configured")
