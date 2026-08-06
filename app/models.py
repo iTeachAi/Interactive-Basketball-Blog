@@ -54,3 +54,6 @@ class PersonalizedBlog(models.Model):
 
     def __str__(self):
         return self.title
+
+    def image(self):
+            return self.answer.blog.image

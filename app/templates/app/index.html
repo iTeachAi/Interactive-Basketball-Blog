@@ -361,6 +361,41 @@
             filter 450ms ease-out,
             opacity 450ms ease-out;
     }
+    .jersey-tile__image {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 450ms ease;
+}
+
+.jersey-tile:has(.jersey-tile__image)::before {
+    z-index: -1;
+    background: linear-gradient(
+        180deg,
+        rgba(11, 13, 16, 0.08) 15%,
+        rgba(11, 13, 16, 0.45) 55%,
+        rgba(11, 13, 16, 0.98) 100%
+    );
+    filter: none;
+    transform: none;
+}
+
+.jersey-tile:has(.jersey-tile__image)::after {
+    background: linear-gradient(
+        180deg,
+        transparent 20%,
+        rgba(11, 13, 16, 0.28) 48%,
+        var(--court-black) 100%
+    );
+}
+
+.jersey-tile:hover .jersey-tile__image,
+.jersey-tile:focus-within .jersey-tile__image {
+    transform: scale(1.06);
+}
 
     @keyframes courtsideFadeUp {
         from {
@@ -464,6 +499,14 @@
                             class="jersey-tile"
                             style="--tile-index: {{ forloop.counter0 }};"
                         >
+                            {% if blog.image %}
+                                <img 
+                                    class="jersey-tile__image"
+                                    src="{{blog.image.url}}"
+                                    alt=""
+                                    loading="lazy"
+                                >
+                            {% endif %}
                             <span
                                 class="jersey-tile__number"
                                 aria-hidden="true"

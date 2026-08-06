@@ -190,3 +190,5 @@ class PersonalizedBlogDetailView(DetailView):
         context = super().get_context_data(**kwargs)
         context["question"] = self.object.answer.question
         return context
+
+    
