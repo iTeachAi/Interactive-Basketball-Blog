@@ -49,6 +49,11 @@ class Blog(models.Model):
     time = models.TimeField(auto_now_add=True)
     category = models.CharField(max_length=50)
     summary = models.TextField()
+    image = models.ImageField(
+        upload_to="blog_images/%Y/%m/",
+        blank=True,
+        null=True,
+    )
     content = models.TextField()
     author = models.CharField(max_length=50)
 

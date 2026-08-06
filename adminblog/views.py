@@ -5,7 +5,7 @@ from django.views.generic.edit import CreateView, UpdateView
 from django.urls import reverse_lazy, reverse
 
 from .models import Topic, BlogQuestions, Blog
-from .services import generate_topics, generate_blog
+from .services import generate_topics, generate_blog, attach_blog_image
 
 class BaseTemplate(View):
     template_name='adminblog/base.html'
@@ -250,6 +250,11 @@ class GenerateBlogView(View):
                     "author": result.get("author", "MO"),
                 },
             )
+
+            image_url = result.get("image_url")
+
+            if image_url:
+                attach_blog_image(blog, image_url)
 
         except Exception as error:
             messages.error(

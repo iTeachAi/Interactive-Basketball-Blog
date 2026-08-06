@@ -1,7 +1,26 @@
 from django.conf import settings
+
+from pathlib import Path
+from urllib.parse import urlparse
 import requests
+from django.core.files.base import ContentFile
 
+def attach_blog_image(blog, image_url):
+    response = requests.get(image_url, timeout=120)
+    response.raise_for_status()
 
+    content_type = response.headers.get("Content-Type", "")
+    if not content_type.startswith("image/"):
+        raise ValueError("The webhook image URL did not return an image")
+
+    extension = Path(urlparse(image_url).path).suffix or ".jpg"
+    filename = f"blog-{blog.pk}{extension}"
+
+    blog.image.save(
+        filename,
+        ContentFile(response.content),
+        save=True,
+    )
 def generate_topics(lesson_description):
     data = {
         "task": "topics",

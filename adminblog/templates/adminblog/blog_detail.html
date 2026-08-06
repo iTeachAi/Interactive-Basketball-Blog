@@ -577,6 +577,15 @@
                         </div>
                     {% endif %}
 
+                    {% if blog.image %}
+                        <div class="article-image">
+                            <img
+                                src="{{ blog.image.url }}"
+                                alt="{{ blog.name }}"
+                                class="article-cover"
+                            >
+                        </div>
+                    {% endif %}
                     <div class="article-content">
                         {{ blog.content|linebreaks }}
                     </div>
