@@ -1,21 +1,50 @@
 import requests
 from django.contrib import messages
 from django.http import HttpResponseRedirect
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse_lazy, reverse
 from django.views.generic import TemplateView, DetailView
-from django.views.generic.edit import CreateView, UpdateView
+from django.views.generic.edit import FormView, CreateView, UpdateView
 
 from urllib.parse import urlencode
+from django.contrib.auth.mixins import LoginRequiredMixin
 # Create your views here.
 from .forms import ParticipantTypeForm, AnswerQuestionForm
-
+from django.contrib.auth.forms import UserCreationForm
 from .services import generate_question, generate_personalized_blog
 
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.contrib.auth import login
 from .models import AiGenerated, BlogAnswer, PersonalizedBlog
 from adminblog.models import Blog
 
 # ---- Start of Views ------
+class RegisterView(FormView):
+    template_name = "registration/register.html"
+    form_class = UserCreationForm
+
+    def form_valid(self, form):
+        user = form.save()
+
+        login(self.request, user)
+        next_url = self.request.POST.get(
+            "next",
+            self.request.GET.get("next", ""),
+        )
+
+        if url_has_allowed_host_and_scheme(
+            next_url,
+            allowed_hosts={self.request.get_host()},
+            require_https=self.request.is_secure(),
+        ):
+            return redirect(next_url)
+        return redirect("home")
+
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["next"] =self.request.GET.get("next", "")
+        return context
 
 class HomeView(TemplateView):
     template_name = 'app/index.html'
@@ -25,7 +54,7 @@ class HomeView(TemplateView):
         context["blogs"] = Blog.objects.all()
         return context
 
-class SelectUserTypeView(CreateView):
+class SelectUserTypeView(LoginRequiredMixin, CreateView):
     model = AiGenerated
     template_name = 'app/select_type.html'
     form_class = ParticipantTypeForm
@@ -71,6 +100,7 @@ class SelectUserTypeView(CreateView):
 
         # Create AiGenerated Session
         self.object = form.save(commit=False)
+        self.object.user = self.user
         self.object.blog = self.selected_blog
         self.object.save()
 
@@ -89,7 +119,7 @@ class SelectUserTypeView(CreateView):
             kwargs={"pk": self.answer_object.pk},
         )
 
-class UserAnswerView(UpdateView):
+class UserAnswerView(LoginRequiredMixin, UpdateView):
     model = BlogAnswer
     template_name = 'app/question.html'
     form_class = AnswerQuestionForm
@@ -150,7 +180,7 @@ class UserAnswerView(UpdateView):
             kwargs={"blog_id": self.object.blog_id})
 
 
-class BlogAnswersView(DetailView):
+class BlogAnswersView(LoginRequiredMixin, DetailView):
     model = Blog
     template_name = "app/answer.html"
     context_object_name = "blog"
@@ -181,7 +211,7 @@ class BlogAnswersView(DetailView):
         return context
 
 
-class PersonalizedBlogDetailView(DetailView):
+class PersonalizedBlogDetailView(LoginRequiredMixin, DetailView):
     model = PersonalizedBlog
     template_name = "app/personalized_blog.html"
     context_object_name = "personalized_blog"

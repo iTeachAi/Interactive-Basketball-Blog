@@ -7,6 +7,14 @@ from django.urls import reverse_lazy, reverse
 from .models import Topic, BlogQuestions, Blog
 from .services import generate_topics, generate_blog, attach_blog_image
 
+
+from django.contrib.auth.mixins import PermissionRequiredMixin
+
+class AdminBlogAccessMixin(PermissionRequiredMixin):
+    permission_required = "adminblog:access_adminblog"
+    raise_exception = True
+
+
 class BaseTemplate(View):
     template_name='adminblog/base.html'
     def get_context_data(self, **kwargs):
@@ -18,14 +26,14 @@ class BaseTemplate(View):
                 return context
 
 # Create your views here.
-class BlogHomeView(TemplateView):
+class BlogHomeView(AdminBlogAccessMixin, TemplateView):
     template_name = 'adminblog/home.html'
     def get_context_data(self, **kwargs):
             context = super().get_context_data(**kwargs)
             topics = Topic.objects.all()
             context['topics'] = topics
             return context
-class SelectTopicView(TemplateView):
+class SelectTopicView(AdminBlogAccessMixin, TemplateView):
     template_name = "adminblog/select_topic.html"
     def get_suggestions(self, topic_request):
         suggestions = topic_request.suggested_topics or []
@@ -99,7 +107,7 @@ class SelectTopicView(TemplateView):
         )
     
     
-class CreateTopicView(CreateView):
+class CreateTopicView(AdminBlogAccessMixin, CreateView):
     template_name = 'adminblog/create_topic.html'
     model = Topic
     fields = [
@@ -205,7 +213,7 @@ class BlogQuestionsView(UpdateView):
         )
     
 
-class GenerateBlogView(View):
+class GenerateBlogView(AdminBlogAccessMixin, View):
     def post(self, request, id):
         blog_questions = get_object_or_404(
             BlogQuestions,
@@ -285,13 +293,13 @@ class GenerateBlogView(View):
 
 
 
-class BlogDetailView(DetailView):
+class BlogDetailView(AdminBlogAccessMixin, DetailView):
     model = Blog
     pk_url_kwarg = 'id'
     template_name = 'adminblog/blog_detail.html'
     context_object_name = 'blog'
 
-class BlogListView(ListView):
+class BlogListView(AdminBlogAccessMixin, ListView):
     model = Blog
     template_name = 'adminblog/blog_list.html'
     context_object_name = 'blogs'

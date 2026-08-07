@@ -133,3 +133,7 @@ N8N_WEBHOOK_URL = os.getenv('N8N_WEBHOOK_URL')
 
 if not N8N_WEBHOOK_URL:
     raise RuntimeError("N8N_WEBHOOK_URL is not configured")
+
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "adminblog:home"
+LOGOUT_REDIRECT_URL = "home"

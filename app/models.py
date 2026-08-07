@@ -2,6 +2,8 @@ from django.db import models
 from adminblog.models import Blog
 # Create your models here.
 
+from django.conf import settings
+
 class AiGenerated(models.Model):
     USER_CHOICES = {
         'parent':'parent',
@@ -12,6 +14,13 @@ class AiGenerated(models.Model):
         'trainer':'trainer',
         'fan':'fan',
     }
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="generated_sessions",
+        null=True,
+        blank=True,
+    )
     user_type = models.CharField(max_length=100, choices=USER_CHOICES)
     blog = models.ForeignKey(
         Blog,

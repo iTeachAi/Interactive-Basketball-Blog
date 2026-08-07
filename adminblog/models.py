@@ -57,6 +57,11 @@ class Blog(models.Model):
     content = models.TextField()
     author = models.CharField(max_length=50)
 
+    class Meta:
+        permissions = [
+            ("access_adminblog", "Can access the admin blog"),
+        ]
+
     def __str__(self):
         return self.name
     

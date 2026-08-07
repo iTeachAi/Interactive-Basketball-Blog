@@ -397,6 +397,45 @@
     transform: scale(1.06);
 }
 
+.account-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    width: min(100% - 2rem, 1180px);
+    margin: 0 auto 2rem;
+}
+
+.account-navigation__form {
+    margin: 0;
+}
+
+.account-navigation__welcome {
+    color: var(--smoke-grey);
+    font-size: 0.9rem;
+}
+
+.account-navigation__button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 0.7rem 1rem;
+    color: var(--chalk-white);
+    font-family: "Inter", sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    background: var(--glass-white);
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+}
+
+.account-navigation__button--primary {
+    background: var(--net-orange);
+    border-color: var(--net-orange);
+}
+
     @keyframes courtsideFadeUp {
         from {
             opacity: 0;
@@ -452,6 +491,38 @@
 
 <main class="courtside-home">
     <div class="container">
+        <nav class="account-navigation" aria-label="Account navigation">
+            {% if user.is_authenticated %}
+                <span class="account-navigation__welcome">
+                    Welcome, {{ user.username }}
+                </span>
+
+                <form
+                    method="post"
+                    action="{% url 'logout' %}"
+                    class="account-navigation__form"
+                >
+                    {% csrf_token %}
+                    <button type="submit" class="account-navigation__button">
+                        Log out
+                    </button>
+                </form>
+            {% else %}
+                <a
+                    href="{% url 'login' %}?next={{ request.path|urlencode }}"
+                    class="account-navigation__button"
+                >
+                    Log in
+                </a>
+
+                <a
+                    href="{% url 'register' %}"
+                    class="account-navigation__button account-navigation__button--primary"
+                >
+                    Create account
+                </a>
+            {% endif %}
+        </nav>
         <header class="courtside-home__hero">
             <p class="courtside-home__eyebrow">
                 Basketball Intelligence Lab

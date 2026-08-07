@@ -3,6 +3,7 @@ from django.contrib import admin
 from django.urls import path, include
 from .views import (
     HomeView, 
+    RegisterView,
     SelectUserTypeView, 
     UserAnswerView, 
     BlogAnswersView,
@@ -12,6 +13,7 @@ from .views import (
 
 urlpatterns = [
     path('', HomeView.as_view(), name="home"),
+    path('register/', RegisterView.as_view(), name='register'),
     path('type/<int:blog_id>/', SelectUserTypeView.as_view(), name="user_type"),
     path('question/<int:pk>/', UserAnswerView.as_view(), name="user_question"),
     path('answers/<int:blog_id>/', BlogAnswersView.as_view(), name="blog_answers"),
