@@ -53,6 +53,10 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
+AUTHENTICATED_BACKENDS = [
+    "app.backends.EmailAuthenticationBackend",
+]
+
 ROOT_URLCONF = 'hoopcitylessons.urls'
 
 TEMPLATES = [

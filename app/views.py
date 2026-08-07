@@ -8,21 +8,27 @@ from django.views.generic import TemplateView, DetailView
 from django.views.generic.edit import FormView, CreateView, UpdateView
 
 from urllib.parse import urlencode
-from django.contrib.auth.mixins import LoginRequiredMixin
-# Create your views here.
-from .forms import ParticipantTypeForm, AnswerQuestionForm
+from django.contrib.auth import login
 from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.views import LoginView
+# Create your views here.
+from .forms import (
+    RegisterForm, 
+    ParticipantTypeForm, 
+    AnswerQuestionForm, 
+    EmailAuthenticationForm,
+)
 from .services import generate_question, generate_personalized_blog
 
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.contrib.auth import login
 from .models import AiGenerated, BlogAnswer, PersonalizedBlog
 from adminblog.models import Blog
 
 # ---- Start of Views ------
 class RegisterView(FormView):
     template_name = "registration/register.html"
-    form_class = UserCreationForm
+    form_class = RegisterForm
 
     def form_valid(self, form):
         user = form.save()
@@ -46,6 +52,13 @@ class RegisterView(FormView):
         context = super().get_context_data(**kwargs)
         context["next"] =self.request.GET.get("next", "")
         return context
+
+
+class EmailLoginView(LoginView):
+    template_name = "registration/login.html"
+    authentication_form = EmailAuthenticationForm
+    redirect_authenticated_user = True
+
 
 class HomeView(TemplateView):
     template_name = 'app/index.html'
@@ -167,9 +180,27 @@ class UserAnswerView(LoginRequiredMixin, UpdateView):
     def form_valid(self, form):
         self.object = form.save()
 
+        existing_blog = (
+            PersonalizedBlog.objects
+            .filter(answer=self.object)
+            .first()
+        )
+
+        if existing_blog:
+            messages.info(
+                self.request,
+                "Your personalized blog has already been generated."
+            )
+
+            return redirect(
+                "personalized_blog",
+                pk=existing_blog.pk,
+            )
 
         try:
-            result = generate_personalized_blog(self.object)
+            result = generate_personalized_blog(
+                self.object,
+                )
 
             personalized_blog, created = (
                 PersonalizedBlog.objects.update_or_create(
@@ -209,9 +240,26 @@ class UserAnswerView(LoginRequiredMixin, UpdateView):
 
         return HttpResponseRedirect(self.get_success_url())
 
+    def get(self, request, *args, **kwargs):
+        self.object = self.get_object()
+
+        existing_blog = (
+            PersonalizedBlog.objects
+            .filter(answer=self.object)
+            .first()
+        )
+
+        if existing_blog:
+            return redirect(
+                "personlized_blog",
+                pk=existing_blog.pk,
+            )
+
+        return super().get(request, *args, **kwargs)
+    
     def get_queryset(self):
             return BlogAnswer.objects.filter(
-                    answer__session__user = self.request.user
+                    session__user = self.request.user
                 )
             
     def get_context_data(self, **kwargs):
