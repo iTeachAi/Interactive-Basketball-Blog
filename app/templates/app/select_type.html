@@ -474,12 +474,18 @@
                     concepts presented throughout this experience.
                 </p>
 
-                <form method="post" class="participant-form">
+                <form 
+                method="post" 
+                class="participant-form"
+                data-processing-form
+                data-processing-title="Creating your question"
+                data-processing-message="We're reviewing the blog and preparing a question for you."
+                >
                     {% csrf_token %}
                     {{ form.as_p }}
 
                     <button type="submit" class="participant-submit">
-                        <span>Enter the investigation</span>
+                        <span>Continue</span>
                         <span
                             class="participant-submit__arrow"
                             aria-hidden="true"

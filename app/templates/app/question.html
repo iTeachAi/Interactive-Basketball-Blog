@@ -397,7 +397,13 @@
                 perspective clearly.
             </p>
 
-            <form method="post" class="question-form">
+            <form 
+            method="post" 
+            class="question-form"
+            data-processing-form
+            data-processing-title="Building your personalized blog"
+            data-processing-message="Searching and combining relevant basketball facts to create a complete basketball lesson.">
+
                 {% csrf_token %}
                 {{ form.as_p }}
 
