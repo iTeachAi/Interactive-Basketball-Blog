@@ -100,7 +100,7 @@ class SelectUserTypeView(LoginRequiredMixin, CreateView):
 
         # Create AiGenerated Session
         self.object = form.save(commit=False)
-        self.object.user = self.user
+        self.object.user = self.request.user
         self.object.blog = self.selected_blog
         self.object.save()
 

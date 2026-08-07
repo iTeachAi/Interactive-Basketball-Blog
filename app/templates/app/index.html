@@ -48,8 +48,20 @@
         box-sizing: border-box;
     }
 
+    .courtside-home__container {
+        width: min(100% - 2rem, 1180px);
+        margin-inline: auto;
+        padding-inline: 0;
+    }
+
     .courtside-home__hero {
+        display: flex;
+        max-width: 920px;
+        margin-inline: auto;
         margin-bottom: 4.5rem;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
         animation: courtsideFadeUp 600ms ease-out both;
     }
 
@@ -81,7 +93,7 @@
 
     .courtside-home__title {
         max-width: 780px;
-        margin: 0;
+        margin: 0 auto;
         color: var(--chalk-white);
         font-family: "Anton", sans-serif;
         font-size: clamp(3.4rem, 9vw, 7.5rem);
@@ -98,7 +110,7 @@
 
     .courtside-home__description {
         max-width: 590px;
-        margin: 1.75rem 0 0;
+        margin: 1.75rem auto 0;
         color: var(--smoke-grey);
         font-size: clamp(1rem, 2vw, 1.12rem);
         line-height: 1.75;
@@ -110,10 +122,11 @@
 
     .courtside-row__heading {
         display: flex;
-        align-items: end;
-        justify-content: space-between;
+        align-items: center;
+        justify-content: center;
         gap: 1rem;
         margin-bottom: 1.25rem;
+        text-align: center;
     }
 
     .courtside-row__title {
@@ -127,6 +140,8 @@
     }
 
     .courtside-row__count {
+        position: absolute;
+        right: 0;
         flex-shrink: 0;
         color: var(--smoke-grey);
         font-family: "JetBrains Mono", monospace;
@@ -146,6 +161,12 @@
         scroll-snap-type: inline mandatory;
         scrollbar-color: var(--net-orange) var(--charcoal-panel);
         scrollbar-width: thin;
+    }
+
+    .courtside-row {
+        position: relative;
+        width: 100%;
+        margin-inline: auto;
     }
 
     .courtside-row__track::-webkit-scrollbar {
@@ -325,6 +346,7 @@
 
     .courtside-empty {
         max-width: 680px;
+        margin-inline: auto;
         padding: 3rem;
         text-align: center;
         background: var(--glass-white);
@@ -402,8 +424,8 @@
     align-items: center;
     justify-content: flex-end;
     gap: 0.75rem;
-    width: min(100% - 2rem, 1180px);
-    margin: 0 auto 2rem;
+    width: 100%;
+    margin: 0 0 2rem;
 }
 
 .account-navigation__form {
@@ -457,6 +479,15 @@
             margin-bottom: 3.5rem;
         }
 
+        .courtside-row__heading {
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .courtside-row__count {
+            position: static;
+        }
+
         .courtside-row__track {
             grid-auto-columns: minmax(215px, 78vw);
         }
@@ -490,7 +521,7 @@
 </style>
 
 <main class="courtside-home">
-    <div class="container">
+    <div class="container courtside-home__container">
         <nav class="account-navigation" aria-label="Account navigation">
             {% if user.is_authenticated %}
                 <span class="account-navigation__welcome">
