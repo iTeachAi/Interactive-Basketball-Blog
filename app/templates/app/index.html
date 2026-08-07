@@ -583,7 +583,7 @@
                             id="featured-blogs"
                             class="courtside-row__title"
                         >
-                            Choose Your Investigation
+                            ➕ Start A Session
                         </h2>
                     </div>
 
@@ -625,20 +625,38 @@
                                     {{ blog.name }}
                                 </h3>
 
-                                <a
-                                    href="{% url 'user_type' blog.id %}"
-                                    class="jersey-tile__link"
-                                    data-tipoff-link
-                                    aria-label="Choose {{ blog.name }}"
-                                >
-                                    Choose this blog
-                                    <span
-                                        class="jersey-tile__arrow"
-                                        aria-hidden="true"
+                                {% if blog.id in personalized_blog_ids %}
+                                    
+                                    <a
+                                        href="{% url 'choose_blog' blog.id %}"
+                                        class="jersey-tile__link"
+                                        data-tipoff-link
+                                        aria-label="Choose {{ blog.name }}"
                                     >
-                                        →
-                                    </span>
-                                </a>
+                                        View Your Blog
+                                        <span
+                                            class="jersey-tile__arrow"
+                                            aria-hidden="true"
+                                        >
+                                            →
+                                        </span>
+                                    </a>
+                                {% else %}
+                                    <a
+                                        href="{% url 'choose_blog' blog.id %}"
+                                        class="jersey-tile__link"
+                                        data-tipoff-link
+                                        aria-label="Choose {{ blog.name }}"
+                                    >
+                                        Choose this blog
+                                        <span
+                                            class="jersey-tile__arrow"
+                                            aria-hidden="true"
+                                        >
+                                            →
+                                        </span>
+                                    </a>
+                                {% endif %}
                             </div>
                         </article>
                     {% endfor %}

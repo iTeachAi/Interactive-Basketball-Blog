@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.http import HttpResponseRedirect
 from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse_lazy, reverse
+from django.views import View
 from django.views.generic import TemplateView, DetailView
 from django.views.generic.edit import FormView, CreateView, UpdateView
 
@@ -52,7 +53,44 @@ class HomeView(TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["blogs"] = Blog.objects.all()
+
+        if self.request.user.is_authenticated:
+            context["personalized_blog_ids"] = set(
+                PersonalizedBlog.objects
+                .filter(answer__session__user = self.request.user)
+                .values_list("answer__blog_id", flat=True)
+            )
+        else:
+            context["personalized_blog_ids"] = set()
+
         return context
+
+class ChooseBlogView(LoginRequiredMixin, View):
+    def get(self, request, blog_id):
+        blog = get_object_or_404(
+            Blog,
+            pk=blog_id
+        )
+        personalized_blog = (
+            PersonalizedBlog.objects
+            .filter(
+                answer__blog = blog,
+                answer__session__user = request.user,
+            )
+            .order_by("-created_at")
+            .first()
+        )
+
+        if personalized_blog:
+            return redirect(
+                "personalized_blog",
+                pk=personalized_blog.pk
+            )
+
+        return redirect(
+            "user_type",
+            blog_id=blog.pk
+        )
 
 class SelectUserTypeView(LoginRequiredMixin, CreateView):
     model = AiGenerated
@@ -147,6 +185,8 @@ class UserAnswerView(LoginRequiredMixin, UpdateView):
                 )
             )
 
+            self.personalized_blog = personalized_blog
+
             self.request.session["personalized_blog_id"] = (
                 personalized_blog.pk
             )
@@ -169,12 +209,21 @@ class UserAnswerView(LoginRequiredMixin, UpdateView):
 
         return HttpResponseRedirect(self.get_success_url())
 
+    def get_queryset(self):
+            return BlogAnswer.objects.filter(
+                    answer__session__user = self.request.user
+                )
+            
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["question"] = self.object.question
         return context
 
     def get_success_url(self):
+        if hasattr(self, "personalized_blog"):
+            return reverse(
+                "personalized_blog", 
+                kwargs={"pk": self.personalized_blog.pk})
         return reverse(
             "blog_answers", 
             kwargs={"blog_id": self.object.blog_id})
@@ -215,6 +264,12 @@ class PersonalizedBlogDetailView(LoginRequiredMixin, DetailView):
     model = PersonalizedBlog
     template_name = "app/personalized_blog.html"
     context_object_name = "personalized_blog"
+
+    def get_queryset(self):
+        return(
+            PersonalizedBlog.objects
+            .filter(answer__session__user = self.request.user)
+        )
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
