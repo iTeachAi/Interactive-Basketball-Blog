@@ -1,82 +1,95 @@
-# 🏀 Full Court Press
+# Interactive Basketball Blog
 
-**From a single lesson to a full-court article — no travel calls, no shot clock violations.**
+A Django + n8n powered content platform that turns a short basketball lesson idea into a fully structured, publish-ready blog post through a guided, AI-assisted workflow.
 
-Full Court Press is a Django + n8n powered basketball content platform that takes one raw coaching idea and runs it the length of the floor: from a short lesson description, through an AI-assisted automation pipeline, into a fully structured, publish-ready educational blog post. Think of it as a fast break for content — you inbound the idea, the system pushes it up the court, and it finishes at the rim with a title, summary, category, author, and full article body, ready to be stored and displayed.
+## Overview
 
----
+A user submits a short lesson description, and the platform sends it through an n8n automation workflow that generates candidate article topics. The user selects a topic, answers five guided follow-up questions to add depth and context, and the system then generates a complete blog post — title, category, summary, author, and full content — which is stored and displayed through Django.
 
-## 🏆 The Play (What It Does)
+## Features
 
-The workflow is built like a possession — a clear sequence, each step setting up the next:
+- Guided, multi-step workflow from lesson idea to finished article
+- AI-assisted topic generation via an n8n automation pipeline
+- Five-question follow-up flow to strengthen article substance before generation
+- Automatic structuring of title, category, summary, author, and content
+- Django-powered storage, retrieval, and display (models, views, templates, ORM)
+- Responsive, dashboard-style UI with custom styling
+- Card-based layout for browsing generated articles
 
-1. **Inbound the ball** — A user submits a basketball lesson description through the Django front end.
-2. **Run the play through n8n** — That description is sent through an n8n webhook into an AI-assisted automation process that generates several possible article topics.
-3. **Call the play** — The user picks the strongest topic from the options generated.
-4. **Set the screen** — The system prompts the user with five required questions designed to surface missing details, explain cause and effect, connect the concept back to the bigger picture of the game, and sharpen the article's core message.
-5. **Take the shot** — Once all five answers are in, the automation generates a complete blog: title, category, summary, author, publication date, and full article content.
-6. **Box score** — Django models, views, templates, and the ORM store and display the finished piece, ready to be added to the growing library of content.
+## Tech Stack
 
-No missed shots, no forced turnovers — just a clean, guided path from idea to article.
+- **Backend:** Python, Django 6
+- **Automation:** n8n (webhooks, AI-assisted generation)
+- **Frontend:** Django templates, Bootstrap, Bootstrap Icons, custom CSS
+- **Database:** SQLite (development)
+- **Integration:** JSON over webhooks between Django and n8n
 
----
+## Screenshots
 
-## ⚙️ Under the Hood (Tech & Tools)
+| App Dashboard | Post Form |
+|---|---|
+| ![App Dashboard](screenshots/app-dashboard.jpg) | ![App Post Form](screenshots/app-post-form.jpg) |
 
-Full Court Press runs a full rotation of tools, each playing a specific position:
+| Blog Dashboard | Blog Topics |
+|---|---|
+| ![Blog Dashboard](screenshots/blog-dashboard.jpg) | ![Blog Topics](screenshots/blog-topics.jpg) |
 
-- **Python & Django** — the point guard, running the offense: models, views, templates, and the ORM handling all the ball-handling and structure.
-- **n8n** — the playmaker off the bench, orchestrating the automation via webhooks and Code nodes to turn a lesson description into topics, questions, and a finished article.
-- **JSON responses & Webhooks** — the passing lanes connecting Django and n8n so data moves cleanly between the two.
-- **Bootstrap & Bootstrap Icons** — the uniform, giving the platform a clean, dashboard-style, responsive look.
-- **Custom CSS** — the finishing touches: a chrome-inspired styling pass and Netflix-style blog cards that make browsing articles feel like scrolling a streaming library instead of a spreadsheet.
-- **SQLite** — the current home court for development, keeping things light and fast while the project is built out.
+| Blog Questions |
+|---|
+| ![Blog Questions](screenshots/blog-questions.jpg) |
 
----
+> Place the corresponding image files in a `screenshots/` folder at the project root for these to render.
 
-## 🎯 Full Bench (Features)
+## Getting Started
 
-- Guided, multi-step lesson-to-article workflow
-- AI-assisted topic generation via n8n automation
-- Five-question deep-dive to strengthen article substance before generation
-- Automatic blog structuring — title, category, summary, author, publish date, and content
-- Django-powered storage, retrieval, and display through models, views, templates, and the ORM
-- Dashboard-style, responsive UI with chrome-inspired styling
-- Netflix-style blog cards for browsing generated content
+```bash
+# Clone the repository
+git clone https://github.com/iTeachAi/Interactive-Basketball-Blog.git
+cd Interactive-Basketball-Blog
 
----
+# Create and activate a virtual environment
+python -m venv venv
+source venv/bin/activate      # Windows: venv\Scripts\activate
 
-## Program Screenshots 
-[App Dashboard](../screenshots/appDashboard.jpg)
-[App Post Form](../screenshots/app-smpostform.jpg)
-[Blog Dashboard](../screenshots/blogDashboard.jpg)
-[Blog Topics](../screenshots/blogTopics.jpg)
-[Blog Questions](../screenshots/blogquestions.jpg)
+# Install dependencies
+pip install -r requirements.txt
 
-## 🔮 Next Season (Future Upgrades)
+# Apply migrations
+python manage.py migrate
 
-Every good team has an offseason plan. Here's what's on the roster for future development:
+# Run the development server
+python manage.py runserver
+```
 
-- **Secure, signed webhooks** — tightening up the connection between Django and n8n so no unauthorized passes get intercepted
-- **User authentication** — knowing who's actually on the roster
-- **Image uploading & cloud storage** — giving articles visuals, not just words
-- **AI-generated cover images** — automatic art for every article
-- **PostgreSQL migration** — trading up from SQLite for a database built for the long season
-- **Blog editing** — the ability to call a timeout and revise a play after it's run
-- **Search & filtering** — faster ways to find a specific article in a growing playbook
-- **Analytics** — box scores for content: what's getting read, and how often
-- **Generation history** — a record of every possession, not just the final score
-- **Improved error handling** — fewer unforced turnovers in the workflow
-- **Content expansion tools** — turning one lesson into social posts, video scripts, lesson plans, and other educational formats, so a single idea can run multiple plays
+The app also requires an n8n instance with the corresponding webhook workflow configured to handle topic generation, follow-up questions, and article generation.
 
----
+## Project Structure
 
-## 🤝 Coaching Staff (Credits)
+```
+├── adminblog/       # Blog, Topic, and question models; admin-side content management
+├── app/             # User-facing app, AI-generated session/answer/blog models
+├── hoopcitylessons/ # Django project settings, URLs, WSGI/ASGI entry points
+├── media/           # Uploaded blog images
+├── manage.py
+└── requirements.txt
+```
 
-Full Court Press was designed and directed by **MO**, who wrote the majority of the code and set the overall project vision, workflow logic, and direction from tip-off to final buzzer.
+## Roadmap
 
-**AI** is credited as a coding partner throughout the project — assisting with debugging, workflow planning, prompt development, and contributing to roughly **90%** of the Bootstrap-based template design.
+- Secure, signed webhooks between Django and n8n
+- User authentication
+- Image uploading and cloud storage
+- AI-generated cover images
+- PostgreSQL migration
+- Blog editing, search, and filtering
+- Analytics and generation history
+- Improved error handling
+- Content expansion (social posts, video scripts, lesson plans)
 
----
+## Credits
 
-*Full Court Press — because every great article deserves full-court effort.*
+Designed and developed by **MO**, with AI used as a coding partner for debugging, workflow planning, prompt development, and template design.
+
+## License
+
+- CC BY-NC-ND 
